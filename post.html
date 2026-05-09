@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>文章详情 - 墨韵随笔</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+</head>
+<body>
+    <header class="site-header">
+        <div class="container">
+            <h1 class="site-title">墨韵随笔</h1>
+            <p class="site-subtitle">记录生活 · 书写感悟 · 分享美好</p>
+        </div>
+    </header>
+
+    <nav class="main-nav">
+        <div class="container">
+            <ul>
+                <li><a href="index.html">首页</a></li>
+                <li><a href="tags.html">标签分类</a></li>
+                <li><a href="about.html">关于</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="container">
+        <a href="index.html" class="back-link">← 返回首页</a>
+        <article class="post-detail">
+            <header class="post-header">
+                <h1 id="post-title">加载中...</h1>
+                <div class="post-info">
+                    <span id="post-date"></span>
+                </div>
+                <div class="post-tags-header" id="post-tags"></div>
+            </header>
+            <div class="post-content" id="post-content">
+                加载中...
+            </div>
+        </article>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            <p>墨韵随笔 · 用文字记录生活</p>
+            <p class="copyright">© 2026 All Rights Reserved</p>
+        </div>
+    </footer>
+
+    <script src="posts.js"></script>
+    <script>
+        // 解析 URL 参数获取文章 ID
+        function getPostIdFromUrl() {
+            const params = new URLSearchParams(window.location.search);
+            return decodeURIComponent(params.get('id') || '');
+        }
+
+        // 格式化日期
+        function formatDate(dateStr) {
+            const date = new Date(dateStr);
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            return `${year}年${month}月${day}日`;
+        }
+
+        // 加载文章详情
+        function loadPost() {
+            const postId = getPostIdFromUrl();
+            const post = getPostById(postId);
+
+            if (!post) {
+                document.getElementById('post-title').textContent = '文章未找到';
+                document.getElementById('post-content').textContent = '抱歉，找不到这篇文章。';
+                return;
+            }
+
+            // 更新页面标题
+            document.title = `${post.title} - 墨韵随笔`;
+
+            // 渲染标题
+            document.getElementById('post-title').textContent = post.title;
+
+            // 渲染日期
+            document.getElementById('post-date').textContent = formatDate(post.date);
+
+            // 渲染标签
+            document.getElementById('post-tags').innerHTML = post.tags.map(tag =>
+                `<a href="tags.html?tag=${encodeURIComponent(tag)}" class="tag">${tag}</a>`
+            ).join('');
+
+            // 配置 marked 选项
+            marked.setOptions({
+                breaks: true,
+                gfm: true
+            });
+
+            // 渲染 Markdown 内容
+            const contentDiv = document.getElementById('post-content');
+            contentDiv.innerHTML = marked.parse(post.content);
+
+            // 添加代码高亮（如果有）
+            contentDiv.querySelectorAll('pre code').forEach(block => {
+                block.parentElement.style.backgroundColor = '#2d2d2d';
+            });
+        }
+
+        // 页面加载完成后执行
+        document.addEventListener('DOMContentLoaded', loadPost);
+    </script>
+</body>
+</html>

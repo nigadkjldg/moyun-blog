@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>标签分类 - 墨韵随笔</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header class="site-header">
+        <div class="container">
+            <h1 class="site-title">墨韵随笔</h1>
+            <p class="site-subtitle">记录生活 · 书写感悟 · 分享美好</p>
+        </div>
+    </header>
+
+    <nav class="main-nav">
+        <div class="container">
+            <ul>
+                <li><a href="index.html">首页</a></li>
+                <li><a href="tags.html" class="active">标签分类</a></li>
+                <li><a href="about.html">关于</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="container">
+        <section class="tags-section">
+            <h2 class="section-title">标签分类</h2>
+            <div class="tag-cloud" id="tag-cloud">
+                <!-- 标签云由 JavaScript 动态加载 -->
+            </div>
+            <div class="tag-posts" id="tag-posts">
+                <!-- 选中标签的文章列表 -->
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            <p>墨韵随笔 · 用文字记录生活</p>
+            <p class="copyright">© 2026 All Rights Reserved</p>
+        </div>
+    </footer>
+
+    <script src="posts.js"></script>
+    <script>
+        // 获取 URL 参数中的标签
+        function getTagFromUrl() {
+            const params = new URLSearchParams(window.location.search);
+            return decodeURIComponent(params.get('tag') || '');
+        }
+
+        // 渲染标签云
+        function renderTagCloud(selectedTag) {
+            const tags = getAllTags();
+            const tagCloud = document.getElementById('tag-cloud');
+
+            tagCloud.innerHTML = Object.entries(tags).map(([tag, count]) => `
+                <a href="tags.html?tag=${encodeURIComponent(tag)}"
+                   class="tag-item ${tag === selectedTag ? 'active' : ''}"
+                   onclick="event.preventDefault(); selectTag('${tag}')">
+                    ${tag}
+                    <span class="count">(${count})</span>
+                </a>
+            `).join('');
+        }
+
+        // 选择标签显示文章
+        function selectTag(tag) {
+            // 更新 URL
+            history.pushState({}, '', `tags.html?tag=${encodeURIComponent(tag)}`);
+
+            // 重新渲染标签云
+            renderTagCloud(tag);
+
+            // 渲染文章列表
+            const posts = getPostsByTag(tag).sort((a, b) => new Date(b.date) - new Date(a.date));
+            const tagPosts = document.getElementById('tag-posts');
+
+            if (posts.length === 0) {
+                tagPosts.innerHTML = '<h3>暂无文章</h3>';
+                return;
+            }
+
+            tagPosts.innerHTML = `
+                <h3>「${tag}」分类下的文章</h3>
+                <div class="posts-list">
+                    ${posts.map(post => `
+                        <article class="post-card">
+                            <h3 class="post-title">
+                                <a href="post.html?id=${encodeURIComponent(post.id)}">${post.title}</a>
+                            </h3>
+                            <div class="post-meta">
+                                <span class="post-date">${formatDate(post.date)}</span>
+                                <div class="post-tags">
+                                    ${post.tags.map(t => `<a href="tags.html?tag=${encodeURIComponent(t)}" class="tag" onclick="event.preventDefault(); selectTag('${t}')">${t}</a>`).join('')}
+                                </div>
+                            </div>
+                            <p class="post-excerpt">${post.excerpt}</p>
+                            <a href="post.html?id=${encodeURIComponent(post.id)}" class="read-more">阅读全文 →</a>
+                        </article>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        // 页面初始化
+        const selectedTag = getTagFromUrl();
+        renderTagCloud(selectedTag);
+
+        if (selectedTag) {
+            selectTag(selectedTag);
+        }
+    </script>
+</body>
+</html>

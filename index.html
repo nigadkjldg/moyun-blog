@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>墨韵随笔 - 文艺创作博客</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header class="site-header">
+        <div class="container">
+            <h1 class="site-title">墨韵随笔</h1>
+            <p class="site-subtitle">记录生活 · 书写感悟 · 分享美好</p>
+        </div>
+    </header>
+
+    <nav class="main-nav">
+        <div class="container">
+            <ul>
+                <li><a href="index.html" class="active">首页</a></li>
+                <li><a href="tags.html">标签分类</a></li>
+                <li><a href="about.html">关于</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="container">
+        <section class="posts-section">
+            <h2 class="section-title">最新文章</h2>
+            <div id="posts-list" class="posts-list">
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            <p>墨韵随笔 · 用文字记录生活</p>
+            <p class="copyright">© 2026 All Rights Reserved</p>
+        </div>
+    </footer>
+
+    <script src="posts.js"></script>
+    <script>
+        function loadPosts() {
+            const postsList = document.getElementById('posts-list');
+            const posts = getAllPosts().sort((a, b) => new Date(b.date) - new Date(a.date));
+
+            postsList.innerHTML = posts.map(post => `
+                <article class="post-card">
+                    <h3 class="post-title">
+                        <a href="post.html?id=${encodeURIComponent(post.id)}">${post.title}</a>
+                    </h3>
+                    <div class="post-meta">
+                        <span class="post-date">${formatDate(post.date)}</span>
+                        <div class="post-tags">
+                            ${post.tags.map(tag => `<a href="tags.html?tag=${encodeURIComponent(tag)}" class="tag">${tag}</a>`).join('')}
+                        </div>
+                    </div>
+                    <p class="post-excerpt">${post.excerpt}</p>
+                    <a href="post.html?id=${encodeURIComponent(post.id)}" class="read-more">阅读全文 →</a>
+                </article>
+            `).join('');
+        }
+        loadPosts();
+    </script>
+</body>
+</html>
